@@ -1,0 +1,14 @@
+.venv/
+.dev-tools/
+.uv-cache/
+.uv-python/
+.ultralytics/
+Ultralytics/
+__pycache__/
+*.py[cod]
+IF4073-Tugas4-Dataset.zip
+data/
+runs/
+tmp/
+*.cache
+/yolo11n.pt
