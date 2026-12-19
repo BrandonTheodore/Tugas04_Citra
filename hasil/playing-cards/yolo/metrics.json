@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.9980769230769231,
+  "macro_f1": 0.9980721033352611,
+  "correct": 519,
+  "wrong_class": 1,
+  "no_prediction": 0,
+  "image_count": 520,
+  "mean_ms": 39.268670769230766,
+  "median_ms": 37.85395,
+  "p95_ms": 46.15355999999999,
+  "device": "cpu",
+  "confidence": 0.25,
+  "nms_iou": 0.7,
+  "imgsz": 512,
+  "map50": 0.9949999999999998,
+  "map50_95": 0.979484760745417,
+  "host": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "python": "3.12.7",
+    "opencv": "4.12.0",
+    "scikit_learn": "1.7.2",
+    "torch": "2.7.1+cu128",
+    "ultralytics": "8.3.230",
+    "threads": 2
+  }
+}

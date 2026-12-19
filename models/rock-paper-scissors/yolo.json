@@ -1,0 +1,80 @@
+{
+  "imgsz": 416,
+  "nms_iou": 0.7,
+  "confidence": 0.2,
+  "pretrained": "yolo11n.pt",
+  "train": {
+    "imgsz": 416,
+    "epochs": 24,
+    "batch": 16,
+    "optimizer": "AdamW",
+    "lr0": 0.002,
+    "patience": 12,
+    "seed": 4073,
+    "workers": 3,
+    "degrees": 8.0,
+    "translate": 0.1,
+    "scale": 0.25,
+    "fliplr": 0.5,
+    "mosaic": 0.4,
+    "close_mosaic": 5,
+    "amp": true
+  },
+  "device": "0",
+  "validation": [
+    {
+      "confidence": 0.05,
+      "accuracy": 0.9565217391304348,
+      "macro_f1": 0.956941700621476,
+      "misses": 0
+    },
+    {
+      "confidence": 0.1,
+      "accuracy": 0.9565217391304348,
+      "macro_f1": 0.956941700621476,
+      "misses": 0
+    },
+    {
+      "confidence": 0.15,
+      "accuracy": 0.9565217391304348,
+      "macro_f1": 0.956941700621476,
+      "misses": 0
+    },
+    {
+      "confidence": 0.2,
+      "accuracy": 0.9565217391304348,
+      "macro_f1": 0.956941700621476,
+      "misses": 0
+    },
+    {
+      "confidence": 0.25,
+      "accuracy": 0.9492753623188406,
+      "macro_f1": 0.9532136304460374,
+      "misses": 1
+    },
+    {
+      "confidence": 0.35,
+      "accuracy": 0.9347826086956522,
+      "macro_f1": 0.9488596243942383,
+      "misses": 4
+    },
+    {
+      "confidence": 0.5,
+      "accuracy": 0.9202898550724637,
+      "macro_f1": 0.9512219574017328,
+      "misses": 9
+    },
+    {
+      "confidence": 0.65,
+      "accuracy": 0.8985507246376812,
+      "macro_f1": 0.9392081736909322,
+      "misses": 12
+    },
+    {
+      "confidence": 0.8,
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.7947040607859321,
+      "misses": 45
+    }
+  ]
+}

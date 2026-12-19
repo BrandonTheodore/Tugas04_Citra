@@ -1,0 +1,66 @@
+{
+  "accuracy": 0.9019230769230769,
+  "macro_f1": 0.912337750430024,
+  "correct": 469,
+  "wrong_class": 27,
+  "no_prediction": 24,
+  "image_count": 520,
+  "mean_ms": 16.695768269230772,
+  "median_ms": 16.44885,
+  "p95_ms": 20.754249999999995,
+  "device": "cpu",
+  "validation": [
+    {
+      "corner_weight": 0,
+      "c": 0.15,
+      "accuracy": 0.8951923076923077,
+      "macro_f1": 0.9089718235795303
+    },
+    {
+      "corner_weight": 0,
+      "c": 1.0,
+      "accuracy": 0.8913461538461539,
+      "macro_f1": 0.9051933169930296
+    },
+    {
+      "corner_weight": 0.75,
+      "c": 0.15,
+      "accuracy": 0.8990384615384616,
+      "macro_f1": 0.9134568380311545
+    },
+    {
+      "corner_weight": 0.75,
+      "c": 1.0,
+      "accuracy": 0.8990384615384616,
+      "macro_f1": 0.9130750012674144
+    },
+    {
+      "corner_weight": 1.5,
+      "c": 0.15,
+      "accuracy": 0.8951923076923077,
+      "macro_f1": 0.9100700882692447
+    },
+    {
+      "corner_weight": 1.5,
+      "c": 1.0,
+      "accuracy": 0.8932692307692308,
+      "macro_f1": 0.9071019365995145
+    }
+  ],
+  "parameters": {
+    "corner_weight": 0.75,
+    "c": 0.15,
+    "training_localized": 3472,
+    "validation_localized": 989
+  },
+  "host": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "python": "3.12.7",
+    "opencv": "4.12.0",
+    "scikit_learn": "1.7.2",
+    "torch": "2.7.1+cu128",
+    "ultralytics": "8.3.230",
+    "threads": 2
+  }
+}

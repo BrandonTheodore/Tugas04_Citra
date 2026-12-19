@@ -1,81 +1,85 @@
-# Pengenalan Objek IF4073
+# Pengenalan Objek dengan Metode Klasik dan Deep Learning
 
-Aplikasi desktop Python untuk mengenali gestur **batu, gunting, kertas** dan **52 kartu remi** dari citra. Deteksi YOLO11n juga dapat dijalankan secara real-time dari webcam atau video.
+Aplikasi berbasis Python ini mengenali gestur batu, gunting, dan kertas (3 kelas) serta kartu remi (52 kelas) dari citra. Setiap permasalahan dapat diselesaikan dengan metode klasik HOG-SVM atau deep learning YOLO11n dari GUI yang sama. GUI juga menjalankan deteksi YOLO11n secara real-time dari webcam atau berkas video.
 
-## Menjalankan aplikasi
+## Dependensi dan cara menjalankan
 
-Gunakan Python 3.12 (eksperimen memakai 3.12.5) dengan Tkinter dan [uv](https://docs.astral.sh/uv/getting-started/installation/). Pada Linux, Tkinter bisa memerlukan paket sistem `python3-tk` yang cocok dengan interpreter. Jalankan dari akar proyek.
+Gunakan Python 3.12 dengan Tkinter dan [uv](https://docs.astral.sh/uv/getting-started/installation/) sebagai package manager. Pada Linux, Tkinter mungkin memerlukan paket sistem `python3-tk`. Library utama yang digunakan adalah OpenCV 4.12.0.88, NumPy 2.2.6, scikit-learn 1.7.2, Joblib 1.5.2, Pillow 11.3.0, Matplotlib 3.10.7, PyYAML 6.0.3, PyTorch 2.7.1, Torchvision 0.22.1, dan Ultralytics 8.3.230. Seluruh versi dikunci di `pyproject.toml` dan `uv.lock`.
+
+Siapkan lingkungan Python dan buka GUI dari folder proyek.
 
 ```bash
 uv sync --locked
-uv run --no-sync -m citra gui
+uv run -m citra gui
 ```
 
-**Citra.** Klik **Buka citra**, pilih permasalahan dan metode, lalu klik **Kenali**. Metode klasik menampilkan area gestur atau kartu hasil koreksi perspektif.
+1. Pilih **Permasalahan** dan **Metode**.
+2. Klik **Buka citra** untuk memilih citra yang berisi satu gestur atau satu kartu.
+3. Klik **Kenali**. GUI menampilkan citra asli, hasil pemrosesan, label prediksi, dan waktu pemrosesan. Metode klasik menampilkan area gestur atau kartu hasil koreksi perspektif, sedangkan YOLO menampilkan bounding box, label, dan confidence.
+4. Untuk deteksi real-time, pilih **Permasalahan**, isi nomor **Kamera** (biasanya `0`), lalu klik **Mulai webcam**. Gunakan **Buka video** untuk berkas video. Klik **Hentikan** sebelum mengganti permasalahan.
 
-**Webcam.** Pilih **Batu, gunting, kertas** atau **Kartu remi**, isi nomor kamera (biasanya **0**), lalu klik **Mulai webcam**. Aplikasi memilih YOLO11n otomatis. Tampilan kanan menunjukkan kotak untuk tiap deteksi, label, dan confidence. Panel bawah menampilkan prediksi dengan confidence tertinggi serta waktu inferensi per frame. Indikator FPS menghitung frame hasil deteksi yang tampil. Klik **Hentikan** untuk melepaskan kamera, lalu pilih permasalahan lain jika ingin mengganti model. Jika kamera gagal dibuka, periksa izin kamera Windows atau coba nomor kamera lain.
-
-**Video.** Pilih permasalahan, lalu klik **Buka video**. Untuk mencoba replikasi uji, pilih `masukan.mp4` dari `hasil/webcam/rock-paper-scissors/` atau `hasil/webcam/playing-cards/` sesuai model yang dipilih. Alur deteksi sama dengan webcam.
-
-Jika `uv` global belum terpasang dan menggunakan workspace ini, PowerShell bisa menjalankan uv lokal dari folder proyek:
-
-```powershell
-$env:UV_CACHE_DIR = Join-Path $PWD 'tmp/uv-run'
-& '.\.dev-tools\bin\uv.exe' run --no-sync -m citra gui
-```
-
-CPU adalah perangkat bawaan. Untuk inferensi di GPU NVIDIA dengan lingkungan CUDA yang sudah dipasang, tambahkan `--device 0` setelah `gui`.
-
-Dependensi utama yang terkunci adalah OpenCV 4.12.0.88, NumPy 2.2.6, scikit-learn 1.7.2, Joblib 1.5.2, Pillow 11.3.0, PyTorch 2.7.1, Torchvision 0.22.1, dan Ultralytics 8.3.230. GUI menggunakan Tkinter. Lihat [pyproject.toml](pyproject.toml) dan [uv.lock](uv.lock) untuk resolusi dependensi.
-
-## Model dan hasil
-
-- `models/<permasalahan>/classic.joblib` memuat SVM dan konfigurasi klasik.
-- `models/<permasalahan>/yolo.pt` memuat bobot YOLO11n hasil fine-tuning. `yolo.json` memuat ambang inferensi yang dipilih dari validasi. Setiap subfolder juga memuat argumen dan riwayat pelatihan YOLO.
-- `hasil/<permasalahan>/<metode>/` memuat metrik, CSV prediksi per citra, matriks kebingungan dalam CSV dan PNG, dan contoh citra uji beranotasi.
-- `hasil/webcam/<permasalahan>/` memuat video uji terkendali `masukan.mp4`, video deteksi `hasil.mp4`, prediksi per frame, dan contoh keberhasilan serta kesalahan. `hasil/webcam/pemutaran-gui.json` mencatat pengukuran pemutaran di GUI.
-
-Seluruh eksperimen menggunakan split resmi. Contoh dalam hasil berasal dari split uji resmi dan tidak membutuhkan data eksternal.
-
-## Pengujian webcam dan video
-
-Uji tambahan memutar klip 640 × 480 pada 20 FPS dengan variasi pencahayaan redup, rotasi, jarak, perubahan latar, dan blur gerak. Klip dibuat dari citra uji resmi untuk memberi label yang konsisten pada setiap frame. Variasi video dihitung terpisah dari pengujian dataset wajib. Kamera fisik indeks 0 tidak dapat dibuka di perangkat uji, sehingga pengujian kondisi dilakukan melalui pemutaran video di GUI. Pengukuran inferensi dan pemutaran GUI dilaporkan terpisah.
-
-Untuk mengulangi pengujian video setelah ekstraksi dataset resmi:
+YOLO berjalan di CPU secara bawaan. Untuk GPU NVIDIA, gunakan perintah berikut.
 
 ```bash
-uv run --no-sync -m citra.uji_video
+uv sync --locked --extra cuda
+uv run --no-sync -m citra gui --device 0
 ```
 
-## Mengulangi pelatihan dan evaluasi
+## Model
 
-Unduh [arsip resmi IF4073](https://drive.google.com/file/d/1sTB3JpPP7eVHg7659SNgtWsWFWUbVuyT/view) ke akar proyek. Folder data dihasilkan dari arsip dengan keanggotaan split yang sama.
+Model tersimpan di `models/rock-paper-scissors/` dan `models/playing-cards/`, sehingga program dapat dijalankan tanpa pelatihan ulang. Setiap folder memuat:
+
+- `classic.joblib`: SVM linear dan parameter metode klasik.
+- `yolo.pt`: bobot YOLO11n hasil fine-tuning dari bobot umum COCO.
+- `yolo.json`: ukuran masukan, confidence threshold, dan IoU threshold.
+
+## Hasil pengujian
+
+Pengujian memakai seluruh test set resmi. Waktu diukur di CPU pada perangkat yang sama, tanpa waktu pemuatan model.
+
+| Permasalahan | Metode | Accuracy | Macro F1 | Rata-rata waktu | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|---|
+| Gestur (69 citra) | HOG-SVM | 63,77% | 63,11% | 54,27 ms | - | - |
+| Gestur (69 citra) | YOLO11n | 91,30% | 92,62% | 32,29 ms | 0,911 | 0,591 |
+| Kartu remi (520 citra) | HOG-SVM | 90,19% | 91,23% | 16,70 ms | - | - |
+| Kartu remi (520 citra) | YOLO11n | 99,81% | 99,81% | 39,27 ms | 0,995 | 0,979 |
+
+Metrik lengkap, prediksi per citra, confusion matrix, dan contoh hasil tersedia di `hasil/<permasalahan>/<metode>/`.
+
+## Citra dan video tambahan
+
+Pengujian tambahan memakai video 640 × 480, 20 FPS, yang dibuat dari beberapa citra test set resmi, bukan dari sumber luar. Kondisi yang diuji adalah normal, redup, miring, jauh, perubahan latar, dan gerak (blur). Hasilnya terpisah dari tabel di atas.
+
+Video dibuat dan diuji dengan perintah berikut, setelah dataset diekstrak (lihat bagian berikutnya):
 
 ```bash
+uv run -m citra.uji_video
+```
+
+Keluaran disimpan di `hasil/webcam/<permasalahan>/`: `masukan.mp4` (video uji, dapat dibuka lewat **Buka video**), `hasil.mp4`, `prediksi.csv`, `ringkasan.json`, dan folder `contoh`.
+
+## Pelatihan dan evaluasi ulang (opsional)
+
+1. Unduh [IF4073-Tugas4-Dataset.zip](https://drive.google.com/file/d/1sTB3JpPP7eVHg7659SNgtWsWFWUbVuyT/view) dan bobot awal [yolo11n.pt](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt) ke folder utama repositori.
+2. Jalankan perintah berikut. Pelatihan YOLO di bawah memakai GPU NVIDIA; ganti dengan `--device cpu` jika tidak tersedia.
+
+```bash
+uv sync --locked --extra cuda
 uv run --no-sync -m citra prepare IF4073-Tugas4-Dataset.zip
 uv run --no-sync -m citra train-classic
-```
-
-Untuk pelatihan NVIDIA CUDA 12.8 pada Windows dan Linux, jalankan `uv sync --locked --extra cuda`. Setel `--device cpu` bila memakai CPU. Gunakan [bobot COCO umum YOLO11n](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt) sebagai inisialisasi. Simpan di akar proyek sebagai `yolo11n.pt`. Nilai `--epochs`, `--batch`, dan opsi lain yang dipakai dalam eksperimen tersedia pada `yolo-args.yaml` untuk masing-masing model.
-
-```bash
 uv run --no-sync -m citra train-yolo --task rock-paper-scissors --epochs 24 --device 0 --batch 16 --workers 3 --cache ram
 uv run --no-sync -m citra train-yolo --task playing-cards --epochs 18 --device 0 --batch 16 --workers 2 --cache disk
 uv run --no-sync -m citra calibrate --device 0
 uv run --no-sync -m citra evaluate --device cpu
 ```
 
-`calibrate` memilih ambang YOLO pada split validasi. `evaluate` memakai semua citra uji, memisahkan metrik klasifikasi dari mAP deteksi, dan mengulang protokol waktu yang sama untuk kedua metode. Hasil per citra dan matriks menyertakan kegagalan pengenalan. Folder `runs/` menampung log, checkpoint pelatihan, dan versi `data.yaml` dengan jalur lokal.
+Pembagian train, valid, dan test mengikuti dataset resmi. `calibrate` memilih confidence threshold pada data validasi, sedangkan `evaluate` menguji kedua metode pada test set. Perintah pelatihan dan kalibrasi menimpa berkas di `models/`, dan evaluasi menimpa berkas di `hasil/`.
 
-Eksperimen kartu memulai pelatihan dengan cache RAM dan empat worker. Pada epoch ke-14, Windows kehabisan RAM ketika membuat ulang pemuat data. Percobaan lanjut dengan cache disk menghasilkan loss non-finite. Tahap lanjutan dimulai lagi dari bobot valid epoch ke-13 selama lima epoch dengan optimizer AdamW baru, learning rate 0,00025, cache disk, dua worker, dan presisi penuh. Checkpoint akhir dipilih berdasarkan mAP50–95 pada validasi. Perintah di atas menjalankan konfigurasi dasar dengan cache disk sejak awal.
+Catatan: model kartu remi yang disertakan dilatih dalam dua tahap karena pelatihan pertama terhenti, yaitu 13 epoch lalu 5 epoch lanjutan dengan learning rate 0,00025. Hasil pelatihan ulang dengan perintah di atas dapat sedikit berbeda. Konfigurasi kedua tahap tersimpan di `models/playing-cards/`.
 
-## Laporan
+## Anggota Kelompok
 
-Isi [laporan/identitas.toml](laporan/identitas.toml) dengan identitas, foto, tautan repositori, dan pembagian tugas. Jalur foto dihitung relatif terhadap akar proyek. Isi dan tanda tangani pernyataan setelah memastikan isinya sesuai kontribusi kelompok. Untuk memperbarui PDF:
-
-```bash
-uv sync --locked --extra laporan
-uv run --no-sync -m laporan.buat
-```
-
-PDF dihasilkan di `output/pdf/`. Nama akhirnya mengikuti NIM dari berkas identitas. [laporan/analisis.toml](laporan/analisis.toml) memuat catatan yang terkait dengan contoh prediksi pada laporan.
+| NIM | Nama |
+|---|---|
+| 18223020 | Brandon Theodore Ferrinov |
+| 18223132 | Muhammad Rafly Fauzan |
